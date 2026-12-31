@@ -1,0 +1,27 @@
+# Secrets and local environment files
+.env
+.env.prod
+.env.*
+!.env.prod.example
+
+# Git & metadata
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+
+# Python caches & virtualenvs
+__pycache__
+*.py[cod]
+*$py.class
+.venv
+venv
+
+# Local-only / orchestration files not needed inside the app image
+docker-compose*.yml
+Dockerfile*
+Caddyfile
+init-db
+seed
+*.log
+

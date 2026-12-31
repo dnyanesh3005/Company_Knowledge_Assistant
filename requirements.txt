@@ -1,0 +1,41 @@
+# Core
+fastapi
+uvicorn
+python-dotenv
+pandas
+tiktoken
+requests
+
+# DB / pool
+asyncpg
+psycopg[binary,pool]
+
+# Ingestion helpers
+unstructured
+unstructured[pdf]
+unstructured[docx]
+unstructured[image]
+markdown
+pytesseract
+pymupdf
+
+#Langchain
+langchain
+langchain-classic
+langchain-google-genai
+langchain-huggingface
+sentence-transformers
+langchain-community
+langchain-text-splitters
+langchain-postgres
+
+#Caching
+redis
+langchain-redis
+
+#Re-Ranking
+cohere
+langchain-cohere
+
+#Evals
+ragas

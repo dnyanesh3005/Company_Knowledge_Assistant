@@ -1,0 +1,41 @@
+# ---- Production Base ----
+FROM python:3.11-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/opt/hf_cache \
+    APP_ENV=production
+
+# System deps (curl for healthchecks, libmagic/poppler/tesseract for document ingestion)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential curl ca-certificates libmagic1 poppler-utils tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Python dependencies first for better layer caching
+COPY requirements.txt /app/requirements.txt
+RUN pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision \
+    && pip install -r requirements.txt
+
+# Pre-cache default HuggingFace embedding model outside /app and allow non-root read access
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')" \
+    && chmod -R a+rX /opt/hf_cache
+
+# Create non-root runtime user
+RUN useradd --create-home --shell /bin/bash appuser
+
+# Copy application code and knowledge base data
+COPY --chown=appuser:appuser app/ /app/app/
+COPY --chown=appuser:appuser data/ /app/data/
+
+USER appuser
+
+EXPOSE 8000
+
+# Single worker keeps PyTorch + embedding model memory low and keeps per-IP rate limiting accurate.
+# No --reload in production; --proxy-headers trusts X-Forwarded-For from Caddy.
+CMD ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*"]
+

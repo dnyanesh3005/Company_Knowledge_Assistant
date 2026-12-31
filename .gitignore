@@ -1,0 +1,25 @@
+# Environment files and secrets
+.env
+.env.prod
+.env.*
+!.env.prod.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Logs & local proxy state
+*.log
+caddy_data/
+caddy_config/
+

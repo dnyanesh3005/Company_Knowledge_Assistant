@@ -1,0 +1,7 @@
+# Leave DOMAIN unset (or set DOMAIN=:80) for HTTP access via EC2 public IP.
+# Set DOMAIN=assistant.yourdomain.com in .env.prod for automatic HTTPS.
+{$DOMAIN::80} {
+    encode gzip
+    reverse_proxy app:8000
+}
+
