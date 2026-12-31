@@ -1,6 +1,7 @@
 # Environment files and secrets
 .env
 .env.prod
+.pem
 .env.*
 !.env.prod.example
 
